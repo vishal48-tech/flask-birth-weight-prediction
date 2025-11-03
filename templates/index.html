@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Predict weight of your child</title>
+
+  <style>
+    :root{
+      --bg1: #f6f9ff;
+      --bg2: #eef6ff;
+      --card: #ffffff;
+      --accent1: #4f46e5; /* indigo */
+      --accent2: #06b6d4; /* teal */
+      --muted: #6b7280;
+      --radius: 12px;
+      --glass: rgba(255,255,255,0.65);
+      --shadow: 0 8px 24px rgba(16,24,40,0.08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* page */
+    html,body{
+      height:100%;
+      margin:0;
+      background: linear-gradient(180deg,var(--bg1),var(--bg2));
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      color:#0f172a;
+    }
+
+    .wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      box-sizing:border-box;
+    }
+
+    /* card */
+    .card{
+      width:100%;
+      max-width:720px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.98));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px;
+      box-sizing:border-box;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(15,23,42,0.04);
+    }
+
+    header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+
+    h1{
+      margin:0;
+      font-size:1.375rem;
+      line-height:1.2;
+      letter-spacing:-0.01em;
+    }
+
+    p.lead{
+      margin:0;
+      color:var(--muted);
+      font-size:0.95rem;
+    }
+
+    /* form layout */
+    form {
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:14px 18px;
+    }
+
+    /* make single-column on narrow screens */
+    @media (max-width:560px){
+      form{
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    label{
+      font-size:0.8rem;
+      color:#0f172a;
+      font-weight:600;
+      text-transform:capitalize;
+    }
+
+    input[type="number"]{
+      height:44px;
+      padding:0 12px;
+      border-radius:10px;
+      border:1px solid rgba(15,23,42,0.08);
+      background:transparent;
+      font-size:0.95rem;
+      outline: none;
+      box-sizing:border-box;
+      transition: box-shadow .14s ease, border-color .14s ease, transform .08s;
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"]:focus{
+      border-color: rgba(79,70,229,0.9);
+      box-shadow: 0 6px 18px rgba(79,70,229,0.08);
+      transform: translateY(-1px);
+    }
+
+    /* full width row for button */
+    .actions{
+      grid-column: 1 / -1;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:6px;
+    }
+
+    .btn{
+      appearance:none;
+      -webkit-appearance:none;
+      border: none;
+      padding:12px 18px;
+      height:46px;
+      font-weight:600;
+      border-radius:10px;
+      cursor:pointer;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color:white;
+      box-shadow: 0 8px 20px rgba(99,102,241,0.15);
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s;
+    }
+
+    .btn:hover{ transform: translateY(-2px); box-shadow: 0 12px 26px rgba(99,102,241,0.18); }
+    .btn:active{ transform: translateY(0); opacity:0.98; }
+
+    /* subtle secondary text */
+    .hint{
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+
+    /* small helper for required */
+    .required{
+      color:#ef4444;
+      margin-left:6px;
+      font-weight:700;
+      font-size:0.85rem;
+    }
+
+    .prediction-box {
+    background-color: #d9fdd3; /* light green */
+    border: 1px solid #8cd47e; /* green border */
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #2f6627;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+
+    /* responsive small screens: shrink header */
+    @media (max-width:420px){
+      h1{ font-size:1.125rem; }
+      .card{ padding:18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" aria-labelledby="title">
+      <header>
+        <div>
+          <h1 id="title">Predict weight of your child</h1>
+          <p class="lead">Enter the details below and click Predict.</p>
+        </div>
+        <div class="hint">All fields numeric • values in usual units</div>
+      </header>
+
+      <!-- Use method/post action=/predict as in original -->
+      <form method="post" action="/predict" novalidate>
+        <div class="field">
+          <label for="gestation">Gestation (Days)<span class="required">*</span></label>
+          <input id="gestation" name="gestation" type="number" inputmode="numeric" placeholder="e.g. 239" required />
+        </div>
+
+        <div class="field">
+          <label for="parity">Parity <span class="required">*</span></label>
+          <input id="parity" name="parity" type="number" inputmode="numeric" placeholder="0 or 1" required />
+        </div>
+
+        <div class="field">
+          <label for="age">Age (years) <span class="required">*</span></label>
+          <input id="age" name="age" type="number" inputmode="numeric" placeholder="e.g. 28" required />
+        </div>
+
+        <div class="field">
+          <label for="height">Height (inch)</label>
+          <input id="height" name="height" type="number" inputmode="numeric" placeholder="e.g. 70" />
+        </div>
+
+        <div class="field">
+          <label for="weight">Weight (ounce)</label>
+          <input id="weight" name="weight" type="number" inputmode="numeric" placeholder="e.g. 2142 ~ 60 kg" />
+        </div>
+
+        <div class="field">
+          <label for="smoke">Smoke (0 = no, 1 = yes)</label>
+          <input id="smoke" name="smoke" type="number" inputmode="numeric" placeholder="0 or 1" min="0" max="1" />
+        </div>
+
+        <div class="actions">
+          <div class="hint">Make sure values are accurate for best prediction</div>
+          <button class="btn" type="submit">Predict</button>
+        </div>
+      </form>
+        {% if request.method == 'POST' and response %}
+        <div class="prediction-box">
+            <h2>Prediction: {{ response["prediction"] }}</h2>
+        </div>
+        {% endif %}
+    </section>
+  </div>
+</body>
+</html>

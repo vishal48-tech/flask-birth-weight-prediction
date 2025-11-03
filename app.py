@@ -1,34 +1,53 @@
-import streamlit as st
-import requests
+from flask import Flask, request, render_template
+import pandas as pd
+import pickle
 
-st.set_page_config(page_title="Baby bwt prediction")
-st.title("Predict birth weight of your child")
+app = Flask(__name__)
 
-with st.form("prediction_form"):
-    gestation = st.number_input("Gestation", format="%.2f")
-    parity = st.number_input("Parity", step=1, format="%d")
-    age = st.number_input("Age", format="%.2f")
-    height = st.number_input("Height", format="%.2f")
-    weight = st.number_input("Weight", format="%.2f")
-    smoke = st.number_input("Smoke", format="%.2f")
+def get_cleaned_data(form_data):
+    gestation = form_data["gestation"]
+    parity = form_data["parity"]
+    age = form_data["age"]
+    height = form_data["height"]
+    weight = form_data["weight"]
+    smoke = form_data["smoke"]
 
-    submit_btn = st.form_submit_button("Predict")
-
-if submit_btn:
-    data = {
-        "gestation": [gestation],
-        "parity": [parity],
-        "age": [age],
-        "height": [height],
-        "weight": [weight],
-        "smoke": [smoke]
+    cleaned_baby_data = {
+        "gestation" : [float(gestation)],
+        "parity" : [int(parity)],
+        "age" : [float(age)],
+        "height" : [float(height)],
+        "weight" : [float(weight)],
+        "smoke" : [float(smoke)]
     }
 
-    try:
-        response = requests.post("http://127.0.0.1:5000/predict", json=data)
-        result = response.json()
-        
-        st.success(f"Prediction: {result.get('prediction')}")
+    return cleaned_baby_data
 
-    except Exception as e:
-        st.error(f"Error: {e}")
+@app.route("/", methods = ["GET"])
+def home():
+    return render_template("index.html")
+
+@app.route("/predict", methods=["POST"])
+def get_predictions():
+    # get data from user
+    baby_data_form = request.form
+
+    baby_data = get_cleaned_data(baby_data_form)
+
+    # convert data into DataFrame
+    baby_df = pd.DataFrame(baby_data)
+
+    # Load trained model
+    with open("model.pkl", "rb") as obj:
+        model = pickle.load(obj)
+
+    # Make prediction on user data
+    prediction = model.predict(baby_df)
+    prediction = round(float(prediction), 2)
+
+    # return response
+    response = { "prediction" : prediction }
+    return render_template("index.html",response = response)
+
+if __name__ == "__main__":
+    app.run(debug=True)
